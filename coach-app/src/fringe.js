@@ -101,7 +101,19 @@ export function buildFringe(people, targets, earlier = []) {
     });
   }
   carried.sort(order);
-  return { members: members.concat(carried), review, sleepers, engaged, excluded, groups };
+  return { members: members.concat(carried), review, sleepers, engaged, excluded, groups, top: topAttendees([...rows.values()]) };
+}
+
+/**
+ * The 3 tracked members with the most sessions in the last 7 days (same members
+ * and exclusions as the Fringe list). Ties: more sessions in 30 days, then name.
+ */
+export function topAttendees(rows, n = 3) {
+  return rows
+    .filter((r) => r.s7 > 0)
+    .sort((a, b) => b.s7 - a.s7 || b.s30 - a.s30 || a.name.localeCompare(b.name))
+    .slice(0, n)
+    .map(({ member_id, name, membership, group, s7, s30, last }) => ({ member_id, name, membership, group, s7, s30, last }));
 }
 
 /** Clubworx profile and New Message links (same as the NMS app); null for non-Clubworx IDs. */
@@ -186,6 +198,19 @@ export function fringeView(data, week, state, h) {
   const review = fringe.review.length
     ? `<section class="queue-panel"><div class="panel-heading"><div><h2>Needs review <span class="count-chip">${fringe.review.length}</span></h2><p>These memberships have no weekly target. An administrator can set one in Import week ▸ Review weekly attendance targets.</p></div></div><div class="table-scroll"><table><thead><tr><th>MEMBER</th><th>GROUP</th><th>7-DAY</th><th>LAST ATTENDED</th></tr></thead><tbody>${fringe.review.map((m) => `<tr><td><strong>${esc(m.name)}</strong><br><small>${esc(m.membership)}</small></td><td>${esc(m.group)}</td><td>${m.s7} · ${m.s30} in 30 days</td><td>${day(m.last)}</td></tr>`).join("")}</tbody></table></div></section>`
     : "";
+  const medals = ["gold", "silver", "bronze"];
+  const top = fringe.top
+    ? `<section class="queue-panel top-attendees"><div class="panel-heading"><div><h2>${icon("trophy")} Top 3 this week</h2><p>Most sessions in the last 7 days (to ${fmt(asOf)}). Ties go to more sessions in 30 days.</p></div></div>${
+        fringe.top.length
+          ? `<ol class="top-list">${fringe.top
+              .map(
+                (m, i) =>
+                  `<li class="top-card ${medals[i]}"><span class="top-rank">${i + 1}</span><span class="avatar slate">${esc(initials(m.name))}</span><span class="top-name"><strong>${esc(m.name)}</strong><small>${esc(m.membership)} · ${esc(m.group)}</small></span><span class="top-count"><b>${m.s7}</b><small>${m.s7 === 1 ? "session" : "sessions"} · ${m.s30} in 30 days</small></span>${clubworxButtons(m.member_id, icon, true)}</li>`,
+              )
+              .join("")}</ol>`
+          : `<p class="scope-note">No sessions recorded in the last 7 days.</p>`
+      }</section>`
+    : `<p class="scope-note">${icon("trophy")} Top 3 most-attended members appear after the next daily import.</p>`;
   return (
     header +
     `<section class="metric-grid" aria-label="Fringe summary">${[
@@ -197,6 +222,7 @@ export function fringeView(data, week, state, h) {
       .map(metric)
       .join("")}</section>` +
     `<section class="weekly-progress"><span class="progress-symbol">${icon("heart-handshake")}</span><div class="progress-copy"><strong>Keep them on track</strong><span>${contacted} of ${all.length} Fringe members contacted · ${fringe.engaged} engaged · ${fringe.sleepers} sleepers (on At Risk).</span></div><div class="progress-meter"><div><span>WEEKLY COVERAGE</span><b>${progress}%</b></div><progress value="${contacted}" max="${Math.max(1, all.length)}" aria-label="Fringe members contacted this week"></progress></div></section>` +
+    top +
     (data.fringeTracking === false
       ? `<p class="scope-note">${icon("info")} The list is ready, but saving reach-outs isn’t switched on yet. An administrator needs to finish the setup.</p>`
       : "") +

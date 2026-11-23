@@ -302,3 +302,19 @@ test("the cloud Edge bundle includes every shared module the import uses", async
   for (const m of ["fringe", "csv-import", "operations", "cancellation-category", "drive-import", "domain", "history"])
     assert.ok(names.includes(`shared/${m}.js`), m);
 });
+
+test("Top 3: most 7-day sessions across all tracked members, ties by 30-day sessions", () => {
+  const f = buildFringe(
+    [
+      person("a", ["Accelerate WEEKLY 6 month membership"], 0),
+      person("b", ["Accelerate WEEKLY 6 month membership"], 5),
+      person("c", ["Teens Class (2x classes)"], 3),
+      person("d", ["Accelerate WEEKLY 6 month membership"], 1),
+      { ...person("e", ["Accelerate WEEKLY 6 month membership"], 3), s30: 99 },
+      person("f", ["Part Payment for membership"], 9),
+    ],
+    targets,
+  );
+  assert.deepEqual(f.top.map((m) => m.member_id), ["b", "e", "c"]);
+  assert.equal(f.top[2].group, "U18");
+});

@@ -171,6 +171,19 @@ function demoFringe(week) {
       Adults: { bands: [7, 2, 1, 3, 7], sleepers: 7, fringe: 4, engaged: 9, review: 0 },
       U18: { bands: [2, 2, 1, 1, 4], sleepers: 2, fringe: 2, engaged: 5, review: 1 },
     },
+    top: [
+      ["Sam Ortiz", "Accelerate WEEKLY 6 month membership", "Adults", 7, 24],
+      ["Lena Park", "Upfront Adult Membership", "Adults", 6, 22],
+      ["Theo Grant", "15-18 Unlimited", "U18", 6, 19],
+    ].map(([name, membership, group, s7, s30], i) => ({
+      member_id: "demo-top-" + i,
+      name,
+      membership,
+      group,
+      s7,
+      s30,
+      last: addDays(week, -1),
+    })),
   };
 }
 export function demoData() {

@@ -29,6 +29,7 @@ import {
   EyeOff,
   LockKeyhole,
   Download,
+  Trophy,
 } from "lucide";
 import "@fontsource/inter/latin-400.css";
 import "@fontsource/inter/latin-600.css";
@@ -89,6 +90,7 @@ const icons = {
   EyeOff,
   LockKeyhole,
   Download,
+  Trophy,
 };
 const esc = (s) =>
   String(s ?? "").replace(
